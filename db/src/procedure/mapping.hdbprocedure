@@ -1,0 +1,208 @@
+PROCEDURE "Map.db::mappingA"
+(
+    IN P_ACTION NVARCHAR(10),
+    IN P_FACTORYNUMBER NVARCHAR(20),
+    IN P_LOCFR NVARCHAR(20),
+    IN P_LOCFRTYPE NVARCHAR(1),
+    IN P_LOCTO NVARCHAR(20),
+    IN P_LOCTOTYPE NVARCHAR(1)
+)
+LANGUAGE SQLSCRIPT
+SQL SECURITY INVOKER
+AS
+BEGIN
+
+    DECLARE LV_COUNT INTEGER;
+
+    ------------------------------------------------------------------
+    -- INSERT
+    ------------------------------------------------------------------
+    IF :P_ACTION = 'INSERT' THEN
+
+        ------------------------------------------------------------------
+        -- 1. Check Factory Exists
+        ------------------------------------------------------------------
+        SELECT COUNT(*)
+          INTO LV_COUNT
+          FROM Map_db_recordsA
+         WHERE id = :P_FACTORYNUMBER;
+
+        IF :LV_COUNT = 0 THEN
+            SIGNAL SQL_ERROR_CODE 10001
+            SET MESSAGE_TEXT = 'Factory is not in the master table';
+        END IF;
+
+        ------------------------------------------------------------------
+        -- 2. Source Type must be V
+        ------------------------------------------------------------------
+        IF :P_LOCFRTYPE <> 'V' THEN
+            SIGNAL SQL_ERROR_CODE 10002
+            SET MESSAGE_TEXT = 'Source Type must be V';
+        END IF;
+
+        ------------------------------------------------------------------
+        -- 3. Check Factory + Supplier + V Exists
+        ------------------------------------------------------------------
+        SELECT COUNT(*)
+          INTO LV_COUNT
+          FROM Map_db_recordsA
+         WHERE id = :P_FACTORYNUMBER
+           AND name = :P_LOCFR
+           AND name_id = :P_LOCFRTYPE;
+
+        IF :LV_COUNT = 0 THEN
+            SIGNAL SQL_ERROR_CODE 10003
+            SET MESSAGE_TEXT =
+            'Factory and Supplier combination does not exist';
+        END IF;
+
+        ------------------------------------------------------------------
+        -- 4. Target Type must be P
+        ------------------------------------------------------------------
+        IF :P_LOCTOTYPE <> 'P' THEN
+            SIGNAL SQL_ERROR_CODE 10004
+            SET MESSAGE_TEXT = 'Target Type must be P';
+        END IF;
+
+        ------------------------------------------------------------------
+        -- 5. Check Factory + Plant + P Exists
+        ------------------------------------------------------------------
+        SELECT COUNT(*)
+          INTO LV_COUNT
+          FROM Map_db_recordsA
+         WHERE id = :P_FACTORYNUMBER
+           AND name = :P_LOCTO
+           AND name_id = :P_LOCTOTYPE;
+
+        IF :LV_COUNT = 0 THEN
+            SIGNAL SQL_ERROR_CODE 10005
+            SET MESSAGE_TEXT =
+            'Factory and Plant combination does not exist';
+        END IF;
+
+        ------------------------------------------------------------------
+        -- 6. Check Duplicate Mapping
+        ------------------------------------------------------------------
+        SELECT COUNT(*)
+          INTO LV_COUNT
+          FROM Map_db_MappingA
+         WHERE factoryNumber = :P_FACTORYNUMBER
+           AND locFr         = :P_LOCFR
+           AND locfrType     = :P_LOCFRTYPE
+           AND locTo         = :P_LOCTO
+           AND loctoType     = :P_LOCTOTYPE;
+
+        IF :LV_COUNT > 0 THEN
+            SIGNAL SQL_ERROR_CODE 10006
+            SET MESSAGE_TEXT = 'Mapping record already exists';
+        END IF;
+
+        ------------------------------------------------------------------
+        -- 7. Insert Mapping
+        ------------------------------------------------------------------
+        INSERT INTO Map_db_MappingA
+        (
+            factoryNumber,
+            locFr,
+            locfrType,
+            locTo,
+            loctoType
+        )
+        VALUES
+        (
+            :P_FACTORYNUMBER,
+            :P_LOCFR,
+            :P_LOCFRTYPE,
+            :P_LOCTO,
+            :P_LOCTOTYPE
+        );
+
+    END IF;
+
+    ------------------------------------------------------------------
+-- UPDATE
+------------------------------------------------------------------
+IF :P_ACTION = 'UPDATE' THEN
+
+    ------------------------------------------------------------------
+    -- 1. Check Record Exists
+    ------------------------------------------------------------------
+    SELECT COUNT(*)
+      INTO LV_COUNT
+      FROM Map_db_MappingA
+     WHERE factoryNumber = :P_FACTORYNUMBER
+       AND locFr         = :P_LOCFR
+       AND locfrType     = :P_LOCFRTYPE;
+
+    IF :LV_COUNT = 0 THEN
+        SIGNAL SQL_ERROR_CODE 10007
+        SET MESSAGE_TEXT = 'Mapping record does not exist';
+    END IF;
+
+    ------------------------------------------------------------------
+    -- 2. Target Type must be P
+    ------------------------------------------------------------------
+    IF :P_LOCTOTYPE <> 'P' THEN
+        SIGNAL SQL_ERROR_CODE 10008
+        SET MESSAGE_TEXT = 'Target Type must be P';
+    END IF;
+
+    ------------------------------------------------------------------
+    -- 3. Check Factory + Plant + P Exists
+    ------------------------------------------------------------------
+    SELECT COUNT(*)
+      INTO LV_COUNT
+      FROM Map_db_recordsA
+     WHERE id      = :P_FACTORYNUMBER
+       AND name    = :P_LOCTO
+       AND name_id = :P_LOCTOTYPE;
+
+    IF :LV_COUNT = 0 THEN
+        SIGNAL SQL_ERROR_CODE 10009
+        SET MESSAGE_TEXT =
+        'Factory and Plant combination does not exist';
+    END IF;
+
+    ------------------------------------------------------------------
+    -- 4. Update Record
+    ------------------------------------------------------------------
+    UPDATE Map_db_MappingA
+       SET locTo     = :P_LOCTO,
+           loctoType = :P_LOCTOTYPE
+     WHERE factoryNumber = :P_FACTORYNUMBER
+       AND locFr         = :P_LOCFR
+       AND locfrType     = :P_LOCFRTYPE;
+
+END IF;
+
+------------------------------------------------------------------
+-- DELETE
+------------------------------------------------------------------
+IF :P_ACTION = 'DELETE' THEN
+
+    ------------------------------------------------------------------
+    -- 1. Check Record Exists
+    ------------------------------------------------------------------
+    SELECT COUNT(*)
+      INTO LV_COUNT
+      FROM Map_db_MappingA
+     WHERE factoryNumber = :P_FACTORYNUMBER
+       AND locFr         = :P_LOCFR
+       AND locfrType     = :P_LOCFRTYPE;
+
+    IF :LV_COUNT = 0 THEN
+        SIGNAL SQL_ERROR_CODE 10010
+        SET MESSAGE_TEXT = 'Mapping record does not exist';
+    END IF;
+
+    ------------------------------------------------------------------
+    -- 2. Delete Record
+    ------------------------------------------------------------------
+    DELETE FROM Map_db_MappingA
+     WHERE factoryNumber = :P_FACTORYNUMBER
+       AND locFr         = :P_LOCFR
+       AND locfrType     = :P_LOCFRTYPE;
+
+END IF;
+
+END;

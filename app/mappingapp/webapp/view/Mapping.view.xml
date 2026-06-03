@@ -1,0 +1,151 @@
+<mvc:View
+    controllerName="mappingapp.controller.Mapping"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:table="sap.ui.table"
+    xmlns:core="sap.ui.core">
+
+    <Page showHeader="false">
+
+        <content>
+
+            <VBox>
+
+                <!-- Filter Area -->
+                <Toolbar>
+
+                    <Label text="Factory"/>
+                    <Input width="150px"/>
+
+                    <Label text="Location From"/>
+                    <Input width="150px"/>
+
+                    <ToolbarSpacer/>
+
+                    <Button
+                        text="Go"
+                        type="Emphasized"
+                        press="onSearch"/>
+
+                </Toolbar>
+
+                <!-- Action Buttons -->
+                <Toolbar>
+
+                    <Button
+                        text="Add Row"
+                        type="Emphasized"
+                        press="onAddRow"/>
+
+                    <Button
+                        id="btnUpdate"
+                        text="Update"
+                        enabled="false"
+                        press="onUpdate"/>
+
+                    <Button
+                        id="btnDelete"
+                        text="Delete"
+                        enabled="false"
+                        press="onDelete"/>
+
+                </Toolbar>
+
+                <!-- Table -->
+                <table:Table
+                    id="mappingTable"
+                    rows="{local>/MappingA}"
+                    selectionMode="Single"
+                    rowSelectionChange="onRowSelect"
+                    visibleRowCount="10">
+
+                    <table:columns>
+
+                        <!-- Factory -->
+                        <table:Column>
+                            <Label text="Factory"/>
+
+                            <table:template>
+                                <Input
+                                    value="{local>factoryNumber}"
+                                    editable="{local>isNew}" />
+                            </table:template>
+
+                        </table:Column>
+
+                        <!-- Loc From -->
+                        <table:Column>
+                            <Label text="Loc From"/>
+
+                            <table:template>
+                                <Input
+                                    value="{local>locFr}"
+                                    editable="{local>isNew}" />
+                            </table:template>
+
+                        </table:Column>
+
+                        <!-- Loc From Type -->
+                        <table:Column>
+                            <Label text="Loc From Type"/>
+
+                            <table:template>
+                                <Input
+                                    value="{local>locfrType}"
+                                    editable="{local>isNew}" />
+                            </table:template>
+
+                        </table:Column>
+
+                        <!-- Loc To -->
+                        <table:Column>
+                            <Label text="Loc To"/>
+
+                            <table:template>
+                                <Input
+                                    value="{local>locTo}"
+                                    editable="{local>isNew}" />
+                            </table:template>
+
+                        </table:Column>
+
+                        <!-- Loc To Type -->
+                        <table:Column>
+                            <Label text="Loc To Type"/>
+
+                            <table:template>
+                                <Input
+                                    value="{local>loctoType}"
+                                    editable="{local>isNew}" />
+                            </table:template>
+
+                        </table:Column>
+
+                        <!-- Action -->
+                        <table:Column width="120px">
+
+                            <Label text="Action"/>
+
+                            <table:template>
+
+                                <Button
+                                    text="Create"
+                                    type="Emphasized"
+                                    visible="{local>isNew}"
+                                    press="onCreateRow"/>
+
+                            </table:template>
+
+                        </table:Column>
+
+                    </table:columns>
+
+                </table:Table>
+
+            </VBox>
+
+        </content>
+
+    </Page>
+
+</mvc:View>

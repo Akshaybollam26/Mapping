@@ -1,0 +1,35 @@
+### Create Mapping
+
+POST http://localhost:4004/odata/v4/mapping-srv/MappingA/createMapping
+Content-Type: application/json
+
+{
+  "factoryNumber": "00CV1",
+  "locFr": "00CVV1",
+  "locfrType": "V",
+  "locTo": "00CVP1",
+  "loctoType": "P"
+}
+
+###
+POST http://localhost:4004/odata/v4/mapping/updateMapping
+Content-Type: application/json
+
+{
+    "factoryNumber": "00CV",
+    "locFr": "00CVV",
+    "locfrType": "V",
+    "locTo": "00CVP1",
+    "loctoType": "P"
+}
+
+
+###
+POST http://localhost:4004/odata/v4/mapping/deleteMapping
+Content-Type: application/json
+
+{
+    "factoryNumber": "00CV",
+    "locFr": "00CVV1",
+    "locfrType": "V"
+}
